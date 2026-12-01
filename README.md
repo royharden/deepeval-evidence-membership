@@ -3,8 +3,8 @@
 Independent deterministic custom `BaseMetric` example, using the real DeepEval
 public `LLMTestCase`, `measure`, `a_measure`, and `is_successful` interfaces.
 It checks only whether an answer's `evidence_id` occurs in that case's `context`.
-Reference membership **does not establish factual support**, answer correctness,
-or citation quality. This is not an upstream bug fix or an LLM judge.
+The score measures reference membership only. Factual support, answer correctness,
+and citation quality require separate evaluation.
 
 ## Contract
 
@@ -68,11 +68,10 @@ changes working directory, disables dotenv loading and telemetry, and installs
 a Python audit guard before importing DeepEval. Before that guarded phase it
 resolves stdlib OS metadata (Windows may invoke `ver`), then disables the optional
 urllib3 IPv6 loopback bind probe with process-local `socket.has_ipv6 = False`.
-DNS, socket connect/send/bind,
-and process launch attempts fail; unexpected attempts fail the run even if
-the library catches the exception. Explicit external DNS and connection probes
-must fail. This is a Python test boundary, not an OS sandbox for arbitrary native
-code. No native provider transport is instantiated by this example.
+The runner blocks DNS, socket connect/send/bind, and process launch attempts.
+It fails on unexpected attempts even if a library catches the exception. The
+offline test checks those guards with reserved probe destinations. The guard
+operates at the Python audit layer. This example uses no provider transport.
 
 The async tests drive the coroutine to completion directly, asserting it never
 suspends; no event-loop socketpair or application listener is required.
@@ -88,4 +87,8 @@ IDs, and the test runner's offline boundary.
 Roy Harden's Open Source Impact portfolio commissioned this independent study.
 DeepEval is developed by Confident AI and its contributors and is installed as
 a separate dependency. DeepEval's Apache-2.0 license applies to that dependency.
-This study declares no separate reuse license. [Custom metric guide](https://deepeval.com/docs/metrics-custom) ? [Pinned BaseMetric](https://github.com/confident-ai/deepeval/blob/90e230cbe916c73240a48312c494065a39bf52d1/deepeval/metrics/base_metric.py) ? [DeepEval license at the verified commit](https://github.com/confident-ai/deepeval/blob/90e230cbe916c73240a48312c494065a39bf52d1/LICENSE.md)
+This study declares no separate reuse license.
+
+- [Custom metric guide](https://deepeval.com/docs/metrics-custom)
+- [Pinned BaseMetric](https://github.com/confident-ai/deepeval/blob/90e230cbe916c73240a48312c494065a39bf52d1/deepeval/metrics/base_metric.py)
+- [DeepEval license at the verified commit](https://github.com/confident-ai/deepeval/blob/90e230cbe916c73240a48312c494065a39bf52d1/LICENSE.md)
